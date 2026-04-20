@@ -1,9 +1,8 @@
-use crate::structs::JsonDataHandler::JsonDataHandler;
-use crate::structs::SalaryStruct::SalaryStruct;
-use crate::traits::DataHandler::DataHandler;
-use serde::{Deserialize, Serialize};
+use crate::structs::json_data_handler::JsonDataHandler;
+use crate::structs::salary_struct::SalaryStruct;
+use crate::traits::data_handler::DataHandler;
 use clap::Command;
-use clap::{command, Parser, Arg};
+use clap::{Arg};
 
 mod structs;
 mod traits;
@@ -35,6 +34,22 @@ fn main() {
                 .required(true)
                 .value_parser(clap::value_parser!(f64))
                 .help("The number of extra hours")))
+    .subcommand(Command::new("data")
+        .about("Handles the data")
+        .arg(
+            Arg::new("salary")
+                .short('s')
+                .long("salary")
+                .value_parser(clap::value_parser!(f64))
+                .required(true)
+                .help("The salary of the employee"))
+        .arg(
+            Arg::new("weight")
+                .short('w')
+                .long("weight")
+                .value_parser(clap::value_parser!(f64))
+                .required(true)
+                .help("The weight of the extra hours")))
         .get_matches();
 
 
@@ -73,14 +88,27 @@ fn main() {
         let salary_struct: SalaryStruct = SalaryStruct::new(salary, weight);
         let extra: f64 = salary_struct.calculate_extra(hours);
 
-        println!("Salary: {}", salary_struct.salary);
-        println!("Extra: {}", extra );
-        println!("Total: {}", salary_struct.salary + extra);
+        println!("Salary: {:.2}", salary_struct.salary);
+        println!("Extra: {:.2}", extra );
+        println!("Total: {:.2}", salary_struct.salary + extra);
 
     }
 
-    //let salary_serialized = serde_json::to_string(&salary_struct).unwrap();
+    if let Some(sub) = matches.subcommand_matches("data") {
+        if sub.contains_id("salary") && sub.contains_id("weight") {
+            let salary: f64 = *sub.get_one::<f64>("salary").unwrap();
+            let weight: f64 = *sub.get_one::<f64>("weight").unwrap();
 
-    //let salary_deserialized: SalaryStruct = serde_json::from_str(&salary_serialized).unwrap();
+            let salary_struct = SalaryStruct::new(salary, weight);
+            let json_data = serde_json::to_string(&salary_struct).unwrap();
 
+            let json_handler = JsonDataHandler;
+            match json_handler.write_data("data.json", &json_data) {
+                Ok(_) => println!("Data written to data.json successfully."),
+                Err(e) => println!("Failed to write data: {}", e),
+            }
+        } else {
+            println!("Both salary and weight arguments are required for the data subcommand.");
+        }
+    }
 }

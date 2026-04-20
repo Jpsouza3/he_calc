@@ -1,2 +1,2 @@
-pub mod SalaryStruct;
-pub mod JsonDataHandler;
+pub mod salary_struct;
+pub mod json_data_handler;

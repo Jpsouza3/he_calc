@@ -1,5 +1,4 @@
 use serde::{Serialize, Deserialize};
-use serde_json::to_string;
 
 #[derive(Serialize, Deserialize)]
 pub struct SalaryStruct {

@@ -1,5 +1,5 @@
-use crate::{structs::SalaryStruct::SalaryStruct, traits::DataHandler::DataHandler};
-use crate::{enums::DataHandlerError::DataHandlerError};
+use crate::{structs::salary_struct::SalaryStruct, traits::data_handler::DataHandler};
+use crate::{enums::data_handler_error::DataHandlerError};
 
 pub struct JsonDataHandler;
 
