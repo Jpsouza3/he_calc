@@ -7,6 +7,7 @@ use clap::{command, Parser, Arg};
 
 mod structs;
 mod traits;
+pub mod enums;
 
 fn main() {
 
@@ -41,13 +42,35 @@ fn main() {
 
         let json_handler = JsonDataHandler;
 
+        let salary: f64 = match sub.get_one::<f64>("salary") {
+            Some(s) => *s,
+            None => {
+                match json_handler.read_data("data.json") {
+                    Ok(data) => data.salary,
+                    Err(e) => {
+                        println!("Salary argument not provided, and failed to read JSON: {}", e);
+                        return;
+                    }
+                }
+            }
+        };    
 
-        //json_handler.write_data("data.json", "Hello, world!").expect("Failed to write data");
+        let weight: f64 = match sub.get_one::<f64>("weight") {
+            Some(w) => *w,
+            None => {
+                match json_handler.read_data("data.json") {
+                    Ok(data) => data.weight,
+                    Err(e) => {
+                        println!("Weight argument not provided, and failed to read JSON: {}", e);
+                        return;
+                    }
+                }
+            }
+        };    
 
-        let salary_result: f64 = sub.get_one::<f64>("salary").copied().unwrap_or(json_handler.read_data("data.json").unwrap().salary);
-        let hours: f64 = sub.get_one::<f64>("hours").copied().unwrap();
-        let weight_result: f64 = sub.get_one::<f64>("weight").copied().unwrap_or(json_handler.read_data("data.json").unwrap().weight);
-        let salary_struct: SalaryStruct = SalaryStruct::new(salary_result, weight_result);
+        let hours: f64 = sub.get_one::<f64>("hours").copied().unwrap();       
+        
+        let salary_struct: SalaryStruct = SalaryStruct::new(salary, weight);
         let extra: f64 = salary_struct.calculate_extra(hours);
 
         println!("Salary: {}", salary_struct.salary);
